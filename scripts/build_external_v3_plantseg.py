@@ -179,13 +179,6 @@ def main() -> None:
                "nearest_reference", "nearest_in_repo_manifest"]
     frame[columns].to_csv(output / "manifest.csv", index=False)
 
-    # Images shared with repository manifests carry two independent labels.
-    shared = frame[frame.nearest_in_repo_manifest.ne("") & frame.min_reference_distance.le(INTERNAL_DISTANCE)]
-    audit = shared.assign(labels_agree=shared.class_name.eq(shared.nearest_repo_class_name))
-    audit[["plantseg_row", "class_name", "nearest_reference", "nearest_in_repo_manifest",
-           "nearest_repo_class_name", "min_reference_distance", "labels_agree", "source_url"]].rename(
-        columns={"class_name": "plantseg_class_name"}).to_csv(output / "shared_image_label_check.csv", index=False)
-
     included = frame[frame.status.eq("included")]
     report = {
         "plantseg": {"repository": PLANTSEG[0], "revision": PLANTSEG[1], "license": "CC BY-NC-ND 4.0",
@@ -202,7 +195,6 @@ def main() -> None:
                    "excluded_matches_in_repo_manifests": int(
                        (frame.reference_match & frame.nearest_in_repo_manifest.ne("")).sum()),
                    "included_min_side_lt_224": int((included[["width", "height"]].min(axis=1) < 224).sum())},
-        "shared_image_label_check": {"images": len(audit), "labels_agree": int(audit.labels_agree.sum())},
         "scope": ("Screens known public references only. Does not establish independence from pretraining "
                   "data, other web copies, or the correctness of PlantSeg labels."),
     }

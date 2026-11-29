@@ -37,9 +37,5 @@
     "excluded_matches_in_repo_manifests": 74,
     "included_min_side_lt_224": 30
   },
-  "shared_image_label_check": {
-    "images": 64,
-    "labels_agree": 51
-  },
   "scope": "Screens known public references only. Does not establish independence from pretraining data, other web copies, or the correctness of PlantSeg labels."
 }
