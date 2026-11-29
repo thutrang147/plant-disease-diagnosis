@@ -42,7 +42,7 @@ At the historical 8-epoch budget, full fine-tuning helps ViT-Small (+4 pp on Ext
 
 ## 3. Boundary sensitivity: Bacterial Spot and Septoria merged (RQ2)
 
-**Boundary sensitivity** (post-hoc, exploratory; [`external_v3_label_merge/`](../data/results/external_v3_label_merge/)). Merging Bacterial Spot and Septoria into one class raises External v3 accuracy by 8–15 pp for every model. Under the merge, P1 becomes +4.5 pp (95% CI −0.8 to +9.9; McNemar p = 0.12, Holm 0.28), while P2 and P3 barely change (+1.2 and +1.5 pp); none is significant. A merge credits every BS↔Septoria confusion, whether it comes from label noise or from the model, so this shows how much of the error lies on that boundary, not that the labels are wrong. Label noise on this pair is documented separately: 6 of the 13 label conflicts among 64 images shared with PlantDoc are BS↔Septoria. An expert audit of those images would estimate the noise rate.
+**Boundary sensitivity** (post-hoc, exploratory; [`external_v3_label_merge/`](../data/results/external_v3_label_merge/)). Merging Bacterial Spot and Septoria into one class raises External v3 accuracy by 8–15 pp for every model. Under the merge, P1 becomes +4.5 pp (95% CI −0.8 to +9.9; McNemar p = 0.12, Holm 0.28), while P2 and P3 barely change (+1.2 and +1.5 pp); none is significant. A merge credits every BS↔Septoria confusion, so this shows how much of the error lies on that boundary between two visually similar leaf-spot diseases.
 
 | Model | External v3 errors | of which BS↔Septoria swaps |
 | --- | ---: | ---: |

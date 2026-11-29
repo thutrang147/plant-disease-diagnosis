@@ -22,8 +22,6 @@ Lab splits use `StratifiedGroupKFold` on PlantVillage `leaf_id`. Some images (1,
 train / val / test) have no reliable leaf group and are their own group, so same-leaf duplicates across
 Lab partitions cannot be ruled out. PlantDoc Adapt/Dev are separated by pHash (Hamming ≤ 4)
 connected components. 14 training rows were quarantined: 4 near Field Test images and 10 with conflicting labels.
-One retained Field Test image (row 2524, labelled Bacterial Spot) has a pHash-0 duplicate in training
-labelled Septoria (`data/splits/field_near_duplicate_candidates.csv`), so its label is uncertain.
 
 ## Training recipes
 

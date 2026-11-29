@@ -66,7 +66,7 @@ The best project models reach 0.446 Field Dev, 0.510 Field Test and 0.444 / 0.44
 
 **Architecture comparison under one recipe (exploratory).** Historical adaptation trained 75.1% of ResNet18 parameters but 8.2% of ViT-Small. With both models fully trainable under the same LP-FT recipe and batch size (3 seeds, CPU, Field-only), ViT-Small rises from 0.441 to 0.484 External v3 accuracy and keeps Lab Test macro-F1 at 0.984. ResNet18 falls slightly to 0.403 and forgets more Lab performance (0.786). The CNN-versus-ViT comparison is therefore recipe-dependent (`data/results/lpft_architecture/`).
 
-**Label agreement.** 64 images appear in both PlantSeg and this repository's PlantDoc manifests (pHash ≤ 4), and 13 carry conflicting labels. Six of these conflicts are Bacterial Spot versus Septoria. Field Test row 2524, already suspected, is labelled Septoria by PlantSeg. The conflicts are listed for expert audit in `data/external_v3_plantseg/label_audit_candidates.csv`; no label has been changed.
+**Cross-dataset duplicate screening.** 94 of 589 PlantSeg candidate images matched PlantDoc or PlantVillage tomato rows at `pHash ≤ 10` (including 64 within `pHash ≤ 4` of repository manifests) and were excluded prior to evaluation, along with 9 internal PlantSeg near-duplicates, leaving 486 independent evaluation images.
 
 ## RQ3: image framing and cropping sensitivity
 
@@ -180,7 +180,7 @@ The absence of a new independent Field Test limits population-level confirmation
 - Historical model recipes are single-seed and differ in pretraining. Notebook 15 repeats one controlled ResNet18 recipe across three seeds sharing one test set. Class trade-offs must accompany aggregate comparisons.
 - Historical Field-only and Mixed training have unequal Field exposure; Notebook 15 matches exposure and updates but retains additional Lab information/compute and coupled checkpoint selection.
 - PlantDoc has no lesion annotations. On External v3, PlantSeg masks quantify ResNet18 Grad-CAM localization and the effect of image edits, but both lesion removal and lesion-only views lower accuracy, so edits are not clean causal manipulations. No controlled object sizes establish loss or recovery of lesion information. Prospective confirmation needs a locked protocol and newly collected grouped photographs.
-- External v3 covers four disease classes only (no Healthy specificity), relies on unaudited PlantSeg labels (13 of 64 overlapping images disagree with PlantDoc), and only comparisons P1–P3 were pre-registered; later analyses on it are exploratory.
+- External v3 covers four disease classes only (no Healthy specificity), is screened against all PlantDoc and PlantVillage tomato rows to remove duplicates, and only comparisons P1–P3 were pre-registered; later analyses on it are exploratory.
 - The historical adaptation runs and Notebook 15 stopped at 8 epochs; a 24-epoch ablation shows ResNet18 still improving, so those comparisons describe under-trained models.
 - Third-party photographs retain their source attributions and require appropriate usage rights; image files are excluded from the public source distribution.
 

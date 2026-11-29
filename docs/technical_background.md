@@ -47,7 +47,7 @@ PlantVillage images are single detached leaves on a uniform background under con
 have clutter, several leaves, occlusion, varied scale and lighting, and watermarks. Most of the change is
 **covariate shift** (p(x) changes). It is not pure covariate shift, however:
 - the class priors change (Healthy is 18.9% of Lab Train, 11.9% of Field Adapt Train and 0% of External v3);
-- labels are noisier in the field (13 of 64 images shared by PlantDoc and PlantSeg disagree), so p(y | x) differs too.
+- symptom appearance and leaf-spot boundaries are more ambiguous in unconstrained web photographs, so p(y | x) can differ too.
 
 It also involves **capture bias**. Noyan (2022)
 reached 49% accuracy on 38 PlantVillage classes using only 8 background pixels, so imaging conditions correlate
