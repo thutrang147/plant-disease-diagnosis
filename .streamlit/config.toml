@@ -1,0 +1,20 @@
+# Research demo theme. Start Streamlit from the repository root.
+[client]
+toolbarMode = "minimal"
+
+[theme]
+headingFont = "sans-serif"
+codeFont = "monospace"
+baseRadius = "8px"
+
+[theme.light]
+primaryColor = "#2D6A45"
+backgroundColor = "#F3F5F0"
+secondaryBackgroundColor = "#E4E9E1"
+textColor = "#18241D"
+
+[theme.dark]
+primaryColor = "#6FBF8A"
+backgroundColor = "#121A15"
+secondaryBackgroundColor = "#1D2820"
+textColor = "#E6ECE5"

@@ -59,12 +59,14 @@ def boot(y: np.ndarray, preds_a: list[np.ndarray], preds_b: list[np.ndarray] | N
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--predictions", type=Path, default=ROOT / "data/results/external_v3_plantseg/predictions.csv",
+                        help="External v3 prediction CSV to analyze")
     args = parser.parse_args()
     output = args.output if args.output.is_absolute() else ROOT / args.output
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite existing destination: {output}")
 
-    preds = pd.read_csv(ROOT / "data/results/external_v3_plantseg/predictions.csv")
+    preds = pd.read_csv(args.predictions)
     table = preds.pivot(index="plantseg_row", columns="model", values="predicted_label_id")
     y = preds.drop_duplicates("plantseg_row").set_index("plantseg_row").loc[table.index, "label_id"].to_numpy()
     p = {m: table[m].to_numpy() for m in table.columns}

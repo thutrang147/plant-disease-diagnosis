@@ -28,19 +28,17 @@ requirements are listed below; none of the checkpoints is tracked in Git.
 
 ## Current workflow
 
-Run commands from the repository root so `src` imports resolve. Preparation scripts are retained for provenance and deliberate future dataset construction. They are **not** prerequisites when the committed manifests already exist. In particular, `src/data_prep.py` writes original splits and label mappings, and the verified preparation script can replace derived splits with backups when explicitly requested. Neither was run during cleanup.
-
-The [final submission audit](archive/submission_audit.md) supersedes dated cleanup observations below.
+Run commands from the repository root so `src` imports resolve. Preparation scripts are retained for provenance and deliberate future dataset construction. They are **not** prerequisites when the committed manifests already exist. In particular, `src/data_prep.py` writes original splits and label mappings, and the verified preparation script can replace derived splits with backups when explicitly requested.
 
 The current verified pair is `src/prepare_field_dev_verified.py` and `src/evaluate_field_dev_verified.py`. The latter validates manifests and loads frozen ResNet18 checkpoints through `load_model`. Baseline model loading also lives in `src/evaluate.py` (ResNet18) and `src/evaluate_vit.py` (timm `vit_small_patch16_224.augreg_in1k`). Field-adapted and mixed-domain loading is implemented in notebooks 06–08. No model factory was substituted or consolidated.
 
-Experiment parameters remain in notebook configuration cells. The unused starter scaffold (`train.py`, `models.py`, `config.yaml` and the upload-only Streamlit app) has been moved to `archive/scaffold/`; it is not a reproduction pipeline.
+Experiment parameters are defined in notebook configuration cells. The controlled training implementation is `src/controlled_field_mixed.py`; the interactive checkpoint demo is `app/streamlit_app.py`.
 
 The current sequence contains fifteen main notebooks (01–15). Notebooks 11–14 add canonical external evaluation, error analysis, Healthy parent/crop analysis and exploratory spatial sensitivity. Notebook 15 reports the completed controlled three-seed ResNet18 comparison from portable prediction exports; its original Colab execution remains archived. Notebook 09 evaluates
 four fixed models on Lab Test and verified Field Dev; notebook 10 reads its
 predictions for error analysis and loads the two mixed models for visualization.
 Neither performs training. See the [research overview](../README.md) for results
-and the [documentation audit](archive/documentation_audit.md) for editorial findings.
+and [methods](methods.md) for evaluation protocols and result provenance.
 
 ## Manifests and audit evidence
 
@@ -59,7 +57,7 @@ All paths below are relative to `data/splits/`:
 | `dataset_sources.json` | Source names, requested revisions, seed, lab splitting description |
 | `split_backups/` | Earlier random and exact-duplicate-grouped manifests/protocols |
 
-Four quarantined training rows are near original Field Test images and ten have label conflicts, according to the saved current protocol. The audit uses Field Test image content to detect contamination; model development does not use Field Test inference or labels for checkpoint selection. The manifests were built on the upstream default branches. Round 2 pins PlantVillage to `f808f27`, where every manifest row's class label matches and the Lab baseline reproduces its recorded Lab Test result exactly; PlantDoc stays on `v0.1.0`. Do not refresh row-index manifests against a changed upstream dataset.
+Four quarantined training rows are near original Field Test images and ten have label conflicts, according to the saved current protocol. The audit uses Field Test image content to detect contamination; model development does not use Field Test inference or labels for checkpoint selection. The manifests were built on the upstream default branches. The external evaluation workflow pins PlantVillage to `f808f27`, where every manifest row's class label matches and the Lab baseline reproduces its recorded Lab Test result exactly; PlantDoc stays on `v0.1.0`. Do not refresh row-index manifests against a changed upstream dataset.
 
 ## Saved result families
 
@@ -84,7 +82,7 @@ Each development result family contains its own `evaluation_protocol.json`, incl
 
 ## Checkpoints and persistent Colab results
 
-Google Drive paths below are relative to `/content/drive/MyDrive/plant-disease-diagnosis/`. They are configured in notebook source; external files were not inspected during cleanup.
+Google Drive paths below are relative to `/content/drive/MyDrive/plant-disease-diagnosis/` and are configured in notebook source.
 
 | Notebook | Drive folder / checkpoint |
 | --- | --- |
@@ -133,6 +131,10 @@ Histories, predictions, summaries, plots, and experiment metadata are written al
 
 The augmentation filenames differ locally from Drive; do not rename Drive source paths inside notebooks. The historical field-only checkpoints (A1, A2, ViT V1) are in the registry under `models/`; their histories and the full Notebook 09 prediction exports remain on Drive. The two historical Mixed weights are present locally. Notebook 15's full controlled run and Colab assets have been imported under ignored `outputs/controlled_field_mixed/`; the [guide](notebook15_colab_guide.md) distinguishes these from the compact committed exports. A fresh clone does not include ignored local artifacts.
 
+Notebook 06's A2 epoch-6 summary is saved, but its corresponding epoch-6 training
+log line is absent. The saved summary can be reported; the missing log should
+not be reconstructed as if it were original execution evidence.
+
 ## Re-evaluation without training
 
 Prefer reading saved CSVs and notebook outputs. When deliberately rerunning inference, retain the existing evidence and select a **new** output folder, for example:
@@ -148,35 +150,115 @@ python -m src.evaluate --checkpoint models/resnet18_lab_best.pt --output outputs
 python -m src.evaluate_vit --checkpoint models/vit_small_lab_best.pt --output outputs/recheck_vit_small_domain_gap
 ```
 
-These two commands access original Field Test; do not use their results to select extensions. None of these inference commands was run during cleanup. The saved analysis in notebook 04 can be recomputed from existing predictions without loading models, but its default output directory is the existing `outputs/comparison/`.
+These two commands access original Field Test; do not use their results to select extensions. The saved analysis in notebook 04 can be recomputed from existing predictions without loading models, but its default output directory is the existing `outputs/comparison/`.
 
-## Historical implementation paths
+### External v1 and inference-view reconciliation
 
-| Previous location | Archived location |
-| --- | --- |
-| `notebooks/06_field_adaptation.ipynb` | `notebooks/archive/06_field_adaptation.ipynb` |
-| `notebooks/06_field_adaptation_grouped.ipynb` | `notebooks/archive/06_field_adaptation_grouped.ipynb` |
-| `src/prepare_field_dev.py` | `src/archive/prepare_field_dev.py` |
-| `src/prepare_field_dev_grouped.py` | `src/archive/prepare_field_dev_grouped.py` |
-| `src/evaluate_field_dev.py` | `src/archive/evaluate_field_dev.py` |
-| `src/evaluate_field_dev_grouped.py` | `src/archive/evaluate_field_dev_grouped.py` |
+Notebook 11's EXIF-oriented evaluation is canonical. The earlier raw-RGB loader
+and its prediction differences are explained in
+[Methods: External v1 decoding and result provenance](methods.md#external-v1-decoding-and-result-provenance).
+Notebook 14 reads the saved inference cache under
+`outputs/research_integration/20261126_reconciliation/` by default. Its tables can
+be regenerated from that cache; local source photos and checkpoints are also
+required for its qualitative gallery. This directory and the full External v1
+package are intentionally not included in a fresh clone.
 
-Archived evaluators are importable as `src.archive.evaluate_field_dev` and `src.archive.evaluate_field_dev_grouped`. Their repository-root discovery was adjusted for the extra directory. No main code imports them. The archived grouped notebook's preparation command points at its archived script; its scientific code and outputs are preserved.
+With the required local evidence available, the following command reconciles
+saved predictions and repeats the image-fingerprint duplicate screen without
+training or model inference. The screen also requires the local image package
+and recorded PlantDoc Arrow cache:
 
-**Do not run historical workflows against current manifests or output directories.** Their defaults still refer to the shared splits and historical output folders to preserve their original semantics. The archived notebooks also share the old `field_adaptation/` Drive folder. For historical reconstruction, use an isolated checkout or copy of the appropriate backup manifests and separate result storage; never replace the current verified files. Older notebooks can contain superseded methodology claims and preparation instructions.
+```bash
+python -m src.reconcile_research_results
+```
+
+To deliberately create a separate inference run:
+
+```bash
+python -m src.evaluate_inference_view_sensitivity --output outputs/inference_view_sensitivity/NEW_RUN
+```
+
+The inference command refuses existing output directories. It uses the recorded
+PlantDoc Arrow cache, verifies original row/class identities and records cache
+and pixel hashes. It does not refresh the cache from the Hub; reproducing this
+historical run requires the recorded cache as well as local checkpoints and
+External v1 images. Reconciliation writes derived comparison CSVs under the
+local evidence directory; preserve its original source exports.
+
+## Historical split results and original execution
+
+The earlier random and exact-duplicate-grouped development splits are superseded
+by the pHash-grouped split used in canonical Notebook 06. The initial random-split
+workflow exposed duplicate overlap; its development scores must not be pooled
+with scores on the verified split. Matching split backups, result exports and
+manifest hashes remain available in [Saved result families](#saved-result-families).
+The superseded preparation/evaluation scripts and predecessor notebooks are no
+longer part of the current source tree; their original versions remain in Git
+history. Historical reconstruction requires an isolated checkout, matching split
+backups and separate output destinations, rather than today's verified manifests.
+
+The earlier External v1 raw-RGB predictions remain available with their
+[decoding and metric distinctions](methods.md#external-v1-decoding-and-result-provenance).
+Canonical Notebooks 11 and 14 provide the current external evaluation and
+inference-view analysis.
+
+The [original executed Colab Notebook 15](../notebooks/archive/15_controlled_field_mixed_colab_executed.ipynb)
+is retained byte-for-byte with its recorded hash in
+[`data/results/notebook15/provenance.json`](../data/results/notebook15/provenance.json).
+It supplies the executed training evidence used by the canonical report and is
+not a superseded workflow to discard.
 
 ## Dependencies and reproducibility limits
 
 `requirements.txt` now declares the directly imported research packages, including previously missing `torch`, `torchvision`, `scipy`, and `ImageHash`; `ipykernel` supports local VS Code execution. `app/requirements.txt` adds optional Streamlit. Google Colab supplies `google.colab`; it should not be installed into the macOS environment. Notebook setup cells retain their existing dependency installation commands and rely on the Colab runtime for PyTorch.
 
-Versions remain unpinned because historical training versions were not recovered. Installing the requirements is not an exact historical environment reconstruction. Record resolved dataset SHAs, package versions, runtime/hardware, source commit, split hashes, and checkpoint metadata for future experiments. This cleanup does not retroactively change existing experiment provenance.
+`requirements.txt` lists unpinned direct dependencies for general installation. [`requirements-lock.txt`](../requirements-lock.txt) records the Linux x86_64 environment used for External v3 and supplementary evaluations. It does not reconstruct every historical training environment. Record resolved dataset SHAs, package versions, runtime/hardware, source commit, split hashes, and checkpoint metadata for future experiments.
+
+### Reproduce evaluation and analysis results
+
+```bash
+bash scripts/reproduce_results.sh
+bash scripts/reproduce_results.sh --all --output-root reproduction/new_run
+```
+
+The default command reruns model inference and feeds its generated predictions to error analysis, secondary-metric intervals, class-boundary sensitivity, occlusion comparison and paired AdaBN statistics. Weight interpolation uses the newly generated Lab-retention summary. The 24-epoch budget summary uses committed training exports by default; `--all` regenerates the exploratory training runs and their reference runs before creating the summary. Generated CSVs are compared with the corresponding committed evidence. Existing output directories are reused, so select a new output root after changing inputs or code. Run `bash scripts/reproduce_results.sh --help` for options. The complete workflow accesses public datasets/checkpoints and performs inference; it is separate from the saved-evidence tests and read-only repository audit.
+
+The six 24-epoch controlled training exports are in
+[`data/results/controlled_finetuning_24epochs/`](../data/results/controlled_finetuning_24epochs/),
+with one `field_only_s<seed>/` or `mixed_s<seed>/` directory for seeds 42–44.
+Each contains the development history, selected-partition scores, predictions
+and run protocol. `analyze_mixed_budget.py` reads this directory by default;
+`reproduce_results.sh --all` writes the corresponding fresh runs under
+`<output-root>/controlled_finetuning_24epochs/`.
+
+The saved [`mixed_budget_summary/protocol.json`](../data/results/mixed_budget_summary/protocol.json)
+retains its original `runs` value, `data/results/mixed_budget_amendment`.
+That historical path now corresponds to `data/results/controlled_finetuning_24epochs/`;
+the relocation preserves all original export bytes and does not change the
+recorded training or evaluation protocol.
 
 Some runtime evidence is present: notebook 02 records Python 3.12.13, PyTorch
 2.10.0+cu128, and torchvision 0.25.0+cu128; ViT notebooks record timm 1.0.26,
 and later setup cells explicitly install that version. These partial records
-do not constitute a complete environment lock. The documentation revision on
-2026-11-09 used saved notebook outputs and local CSV evidence; it did not reload
-external Drive artifacts, execute notebooks, or reproduce training/inference.
+do not constitute a complete environment lock.
+
+### Verify saved evidence
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/audit_repository.py
+python scripts/audit_repository.py --include-local-results
+```
+
+These commands check saved evidence and code without rerunning dataset training
+or inference. The repository audit covers notebook schemas, code syntax, local
+imports, manifest consistency, links and available prediction arithmetic; it
+does not certify a complete Colab runtime, demo execution or image-content
+independence. Optional demo tests can be skipped when Streamlit is unavailable.
+`scripts/audit_notebook15_results.py` additionally checks the full imported
+controlled run and original asset bundle when available; its access requirements
+and derived audit destination are documented in the [Notebook 15 guide](notebook15_colab_guide.md).
+Missing original artifacts are access limitations, not passed checks.
 
 
 ## Evaluation package organization and distribution
@@ -185,8 +267,7 @@ Evaluation v2 remains at `data/external_evaluation/tomato_field_eval_v2/`. Keep 
 builder and validator adjacent: the builder imports the validator and copies both
 into a newly built package. Notebook 13 calls the validator at that existing path.
 `validation.json` is the preserved build-time evidence, rather than a disposable
-latest-run log; moving it would also break the package hash inventory. No package
-paths or sample membership were changed by the final cleanup.
+latest-run log; moving it would also break the package hash inventory.
 
 The repository allowlists only `README.md`, `build_dataset.py`, `validate_dataset.py`
 and `class_mapping.json` from this private package. The full manifest contains
@@ -202,8 +283,11 @@ bytecode or replacing its build-time report:
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python data/external_evaluation/tomato_field_eval_v2/validate_dataset.py data/external_evaluation/tomato_field_eval_v2
 ```
 
-Readiness has three separate scopes: the branch can be integrated technically;
-no unintended external photographs/private packages are added by the proposed
-commit; historical photographs and existing dataset galleries still require
-rights/access review for redistribution. The [final audit and cleanup record](archive/submission_audit.md#cleanup-and-integration-handoff)
-contains the exact status, retained files and manual Git commands.
+Public code and saved-result reproducibility are distinct from image
+redistribution. Historical Git commits contain External v1 photographs, and
+some notebook galleries and derived PlantDoc figures include third-party
+photos. A source snapshot without Git history does not automatically clear
+embedded galleries. Do not distribute the entire local directory, which also
+contains ignored private evaluation packages, source photos and checkpoints.
+The [Data Notice](../DATA_NOTICE.md) records dataset terms and distribution
+boundaries.

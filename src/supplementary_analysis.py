@@ -23,7 +23,7 @@ The destination must not already exist.
 
 Note on External v1: the committed per-image predictions in
 ``outputs/external_confirmatory_eval/`` were produced by the upstream loader
-without EXIF transposition. ``docs/archive/experiment_reconciliation.md`` records that
+without EXIF transposition. ``docs/methods.md`` (External v1 decoding and result provenance) records that
 the only label differences from the canonical EXIF run are 11 predictions on
 self-collected Healthy images (EXIF orientation 6); the 46 online disease
 predictions are identical. Disease-stratum results are therefore canonical;
@@ -181,7 +181,7 @@ def mcnemar_family(frames) -> pd.DataFrame:
     existing = existing.rename(columns={"partition": "family"})
     existing = existing[["family", "model_a", "model_b", "n", "only_a_correct", "only_b_correct", "exact_mcnemar_p"]]
     # The ResNet external pair has identical correctness in the canonical run
-    # (docs/archive/experiment_reconciliation.md); other external pairs use the upstream loader.
+    # (docs/methods.md, External v1 decoding); other external pairs use the earlier loader.
     combined = pd.concat([existing, stratified_mcnemar(frames)], ignore_index=True)
     combined["holm_adjusted_p"] = [round(v, 6) for v in holm(combined.exact_mcnemar_p)]
     combined["exact_mcnemar_p"] = combined.exact_mcnemar_p.round(6)

@@ -1,7 +1,7 @@
 """Error analysis of the saved External v3 predictions (no new inference).
 
-Reads ``data/results/external_v3_plantseg/predictions.csv`` and the External v3
-manifest and writes:
+Reads ``--predictions`` (the committed External v3 CSV by default) and the
+External v3 manifest and writes:
 
 * accuracy by lesion-area tertile (share of image pixels marked as lesion);
 * confusion matrices of the four fixed models (true disease x predicted class);
@@ -40,12 +40,14 @@ TEXT, GRID = "#1f1f1f", "#d9d9d9"
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--predictions", type=Path, default=ROOT / "data/results/external_v3_plantseg/predictions.csv",
+                        help="External v3 prediction CSV to analyze")
     args = parser.parse_args()
     output = args.output if args.output.is_absolute() else ROOT / args.output
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite existing destination: {output}")
 
-    preds = pd.read_csv(ROOT / "data/results/external_v3_plantseg/predictions.csv")
+    preds = pd.read_csv(args.predictions)
     manifest = pd.read_csv(ROOT / "data/external_v3_plantseg/manifest.csv")
     area = manifest.set_index("plantseg_row").lesion_area_fraction
     preds["lesion_area"] = preds.plantseg_row.map(area)

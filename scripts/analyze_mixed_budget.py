@@ -1,4 +1,4 @@
-"""E2 summary: Field-only vs Mixed at the 24-epoch budget, seeds 42-44 (no inference).
+"""Training-budget summary: Field-only vs Mixed at the 24-epoch budget, seeds 42-44 (no inference).
 
 Reads the six amendment runs written by ``scripts/explore_mixed_budget.py``
 (``<runs-dir>/<condition>_s<seed>/``) and reports, as declared in the
@@ -16,8 +16,10 @@ amendment:
   mean;
 * the mean Field Dev macro-F1 over epochs 20-24 per run, a less
   selection-sensitive summary than the selected-epoch maximum;
-* consistency checks: Field-only s42 against ``data/results/training_budget``
-  (different script) and the Mixed s42 re-run against ``data/results/mixed_budget``.
+* consistency checks: Field-only s42 against ``--training-budget-results``
+  (a different script) and Mixed s42 against ``--mixed-budget-results``.
+  References and training runs default to committed exports; the reproduction
+  workflow supplies newly generated inputs when training is requested.
 
 Field Dev selected the epoch, so selected Field Dev values are optimistic for
 both arms. Runs whose sanity check fails are listed but excluded from the
@@ -73,7 +75,13 @@ def swap_permutation_p(y, fo: list[np.ndarray], mx: list[np.ndarray], metric, re
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--runs-dir", type=Path, default=ROOT / "data/results/mixed_budget_amendment")
+    parser.add_argument("--runs-dir", type=Path, default=ROOT / "data/results/controlled_finetuning_24epochs")
+    parser.add_argument("--training-budget-results", type=Path,
+                        default=ROOT / "data/results/training_budget/selected_results.csv",
+                        help="Field-only reference from the architecture/budget experiment")
+    parser.add_argument("--mixed-budget-results", type=Path,
+                        default=ROOT / "data/results/mixed_budget/selected_results.csv",
+                        help="Single-seed Mixed reference for the consistency check")
     parser.add_argument("--reps", type=int, default=REPS)
     args = parser.parse_args()
     output = args.output if args.output.is_absolute() else ROOT / args.output
@@ -138,9 +146,9 @@ def main() -> None:
          "test": "paired permutation swapping arms per image (all seeds together)"}])
 
     checks = []
-    tb = pd.read_csv(ROOT / "data/results/training_budget/selected_results.csv")
+    tb = pd.read_csv(args.training_budget_results)
     tb = tb[(tb.arch == "resnet18") & (tb.strategy == "last_block")].set_index("partition")
-    mb = pd.read_csv(ROOT / "data/results/mixed_budget/selected_results.csv").set_index("partition")
+    mb = pd.read_csv(args.mixed_budget_results).set_index("partition")
     for name, ref, cond in (("field_only_s42 vs training_budget", tb, "field_only"),
                             ("mixed_s42 re-run vs mixed_budget", mb, "mixed")):
         new = pd.read_csv(args.runs_dir / f"{cond}_s42/selected_results.csv").set_index("partition")
@@ -157,6 +165,8 @@ def main() -> None:
     pd.DataFrame(checks).round(6).to_csv(output / "consistency_checks.csv", index=False)
     (output / "protocol.json").write_text(json.dumps({
         "runs": str(args.runs_dir.relative_to(ROOT)) if args.runs_dir.is_relative_to(ROOT) else str(args.runs_dir),
+        "reference_results": {"training_budget": str(args.training_budget_results),
+                              "mixed_budget": str(args.mixed_budget_results)},
         "seeds_in_comparison": seeds, "excluded_runs": sorted(f"{c}_s{s}" for c in CONDITIONS for s in SEEDS
                                                                if (c, s) not in ok),
         "bootstrap_reps": args.reps, "bootstrap_seed": 0,

@@ -157,7 +157,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--include-local-results", action="store_true")
     args = parser.parse_args()
-    tracked = [p for p in git("ls-files", "-z").split("\0") if p]
+    # Audit the current working tree, including pending file removals.
+    # Links from retained files to a removed file are still rejected below.
+    tracked = [p for p in git("ls-files", "-z").split("\0") if p and (ROOT / p).is_file()]
     modules = sorted((ROOT / "src").rglob("*.py"))
     python_files = modules + list((ROOT / "scripts").glob("*.py")) + list((ROOT / "tests").glob("*.py")) + list((ROOT / "app").glob("*.py"))
     for path in python_files:
@@ -181,7 +183,7 @@ def main():
                       "prediction_groups_recalculated": len(predictions),
                       "controlled_macro_f1": means.to_dict("index"),
                       "scope": "Static notebook checks, local imports, split metadata and saved predictions; no training/inference",
-                      "limitations": "Archived error outputs are historical evidence. Optional app/Colab runtimes, image-content independence, and missing private artifacts are not certified."}, indent=2))
+                      "limitations": "Optional app/Colab runtimes, image-content independence, and missing private artifacts are not certified."}, indent=2))
 
 
 if __name__ == "__main__":

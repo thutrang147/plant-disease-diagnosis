@@ -1,4 +1,4 @@
-"""E2: Notebook 15's Mixed (Lab rehearsal) arm at the 24-epoch budget, seed 42.
+"""Controlled Field-only or Mixed fine-tuning at the 24-epoch budget, seeds 42-44.
 
 The training-budget ablation showed ResNet18 Field Dev still rising at 24
 epochs for Field-only training, so Notebook 15's 8-epoch Field-only vs Mixed
@@ -41,7 +41,7 @@ Mixed seed 42 is re-run for that reason and must match data/results/mixed_budget
 Usage from the repository root::
 
     python scripts/explore_mixed_budget.py --output data/results/mixed_budget
-    python scripts/explore_mixed_budget.py --condition field_only --seed 43 --output data/results/mixed_budget_amendment/field_only_s43
+    python scripts/explore_mixed_budget.py --condition field_only --seed 43 --output data/results/controlled_finetuning_24epochs/field_only_s43
 """
 
 from __future__ import annotations

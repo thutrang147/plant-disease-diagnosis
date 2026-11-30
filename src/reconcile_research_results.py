@@ -7,7 +7,7 @@ import pandas as pd
 from scipy.stats import binomtest
 from sklearn.metrics import accuracy_score, f1_score
 
-from src.evaluate_resolution_sensitivity import MODEL_NAMES, REGIMES, sha256_file
+from src.evaluate_inference_view_sensitivity import MODEL_NAMES, REGIMES, sha256_file
 
 REFERENCE_RUN = Path('outputs/external_evaluation/tomato_field_eval_v1/20261125_163347_4ca8183f')
 UPSTREAM_KEYS = dict(zip(MODEL_NAMES, (
@@ -155,7 +155,7 @@ def audit_duplicate_scope(root, evidence):
     from datasets import Dataset, concatenate_datasets
     from scipy.fftpack import dct
     from PIL import Image
-    from src.evaluate_resolution_sensitivity import load_external, pixel_sha256
+    from src.evaluate_inference_view_sensitivity import load_external, pixel_sha256
 
     def phash(image):
         pixels = np.asarray(image.convert('L').resize((32, 32), Image.Resampling.LANCZOS), dtype=np.float64)

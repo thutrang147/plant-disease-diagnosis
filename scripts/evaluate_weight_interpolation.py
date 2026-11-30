@@ -109,6 +109,9 @@ def main() -> None:
     parser.add_argument("--run", type=Path,
                         default=ROOT / "outputs/controlled_field_mixed/controlled_resnet18_s42_43_44_v1")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--retention-summary", type=Path,
+                        default=ROOT / "data/results/notebook15_lab_retention/lab_retention_summary.csv",
+                        help="Lab retention summary supplying the Mixed validation target")
     args = parser.parse_args()
     output = args.output if args.output.is_absolute() else ROOT / args.output
     if output.exists():
@@ -128,7 +131,7 @@ def main() -> None:
             checkpoints[(condition, seed)] = torch.load(path, map_location="cpu", weights_only=True)["model_state_dict"]
     theta0 = torch.load(args.baseline, map_location="cpu", weights_only=True)["model_state_dict"]
 
-    retention = pd.read_csv(ROOT / "data/results/notebook15_lab_retention/lab_retention_summary.csv")
+    retention = pd.read_csv(args.retention_summary)
     mixed_lab_val = float(retention.query("partition == 'lab_val' and condition == 'mixed'").macro_f1_mean.iloc[0])
 
     transform = ResNet18_Weights.IMAGENET1K_V1.transforms()

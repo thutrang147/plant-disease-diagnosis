@@ -1,4 +1,4 @@
-"""E3 paired statistics: Lab baseline with and without AdaBN (no new inference).
+"""Paired AdaBN statistics: Lab baseline with and without AdaBN (no new inference).
 
 Reads the per-image predictions saved by ``scripts/evaluate_adabn.py`` and
 compares, image by image, ``resnet18_lab`` with its original (PlantVillage)

@@ -1,7 +1,7 @@
 """Single-image inference helpers shared by the demo app.
 
 Loads project checkpoints with the same architecture and preprocessing rules as
-Notebook 11 and the round-2 evaluation scripts (torchvision ResNet18 transform;
+Notebook 11 and the External v3 evaluation scripts (torchvision ResNet18 transform;
 ViT-Small transform from the Lab baseline's stored ``preprocessing_config``), and
 computes Grad-CAM on ResNet18 ``layer4``.
 """

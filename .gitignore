@@ -52,5 +52,8 @@ outputs/
 !/data/external_evaluation/tomato_field_eval_v2/class_mapping.json
 !/data/external_evaluation/tomato_field_eval_v2/README.md
 
-# Fresh re-runs written by scripts/reproduce_round2.sh
+# Fresh re-runs written by scripts/reproduce_results.sh
 reproduction/
+
+# Optional local demonstration photos; research/private images stay out of Git.
+/app/examples/

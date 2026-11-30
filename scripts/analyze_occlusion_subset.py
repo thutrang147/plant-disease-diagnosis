@@ -6,7 +6,8 @@ per model, accuracy on the SAME 378-image subset for: original, lesion removed,
 random region removed (control) and lesion only; plus lesion removed on all
 486 images for continuity. The 108 excluded images are the ones whose dilated
 lesions are too large for a non-overlapping region, so the subset is biased
-towards smaller lesions. All numbers are computed from the committed CSVs.
+towards smaller lesions. Inputs default to committed CSVs; use
+``--lesion-predictions`` and ``--control-predictions`` for a fresh inference run.
 
 Usage from the repository root::
 
@@ -27,14 +28,18 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--lesion-predictions", type=Path,
+                        default=ROOT / "data/results/lesion_reliance/occlusion_predictions.csv")
+    parser.add_argument("--control-predictions", type=Path,
+                        default=ROOT / "data/results/occlusion_control/control_predictions.csv")
     args = parser.parse_args()
     output = args.output if args.output.is_absolute() else ROOT / args.output
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite existing destination: {output}")
 
-    reliance = pd.read_csv(ROOT / "data/results/lesion_reliance/occlusion_predictions.csv")
+    reliance = pd.read_csv(args.lesion_predictions)
     reliance["correct"] = reliance.label_id.eq(reliance.predicted_label_id)
-    control = pd.read_csv(ROOT / "data/results/occlusion_control/control_predictions.csv")
+    control = pd.read_csv(args.control_predictions)
     subset = set(control.plantseg_row)
 
     rows = []

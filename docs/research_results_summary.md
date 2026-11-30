@@ -66,7 +66,7 @@ The best project models reach 0.446 Field Dev, 0.510 Field Test and 0.444 / 0.44
 
 **Architecture comparison under one recipe (exploratory).** Historical adaptation trained 75.1% of ResNet18 parameters but 8.2% of ViT-Small. With both models fully trainable under the same LP-FT recipe and batch size (3 seeds, CPU, Field-only), ViT-Small rises from 0.441 to 0.484 External v3 accuracy and keeps Lab Test macro-F1 at 0.984. ResNet18 falls slightly to 0.403 and forgets more Lab performance (0.786). The CNN-versus-ViT comparison is therefore recipe-dependent (`data/results/lpft_architecture/`).
 
-**Cross-dataset duplicate screening.** 94 of 589 PlantSeg candidate images matched PlantDoc or PlantVillage tomato rows at `pHash ≤ 10` (including 64 within `pHash ≤ 4` of repository manifests) and were excluded prior to evaluation, along with 9 internal PlantSeg near-duplicates, leaving 486 independent evaluation images.
+**Cross-dataset duplicate screening.** 94 of 589 PlantSeg candidate images matched PlantDoc or PlantVillage tomato rows at `pHash ≤ 10` (including 64 within `pHash ≤ 4` of repository manifests) and were excluded prior to evaluation, along with 9 internal PlantSeg near-duplicates, leaving 486 External v3 images.
 
 ## RQ3: image framing and cropping sensitivity
 
@@ -89,7 +89,7 @@ Parent-macro recall first averages crop correctness within each parent, then wei
 
 ### Automatic inference views and Bacterial Spot sensitivity
 
-[Notebook 14](../notebooks/14_lesion_resolution_study.ipynb) compares full-scene, source-center 0.70, source-center 0.50 and square-448 five-crop strategies. The first three apply architecture-specific standard transforms after any source crop. The fourth bicubically resizes to a square 448 canvas, takes four corner and one center 224 crops, and averages softmax probabilities. Every model input is **224×224**. It changes coverage, object scale, aspect ratio and aggregation; it is not true 448-input inference or a lesion-localization experiment.
+[Notebook 14](../notebooks/14_inference_view_sensitivity.ipynb) compares full-scene, source-center 0.70, source-center 0.50 and square-448 five-crop strategies. The first three apply architecture-specific standard transforms after any source crop. The fourth bicubically resizes to a square 448 canvas, takes four corner and one center 224 crops, and averages softmax probabilities. Every model input is **224×224**. It changes coverage, object scale, aspect ratio and aggregation; it is not true 448-input inference or a lesion-localization experiment.
 
 | Model / dataset | Standard Bacterial Spot | Center 0.70 | Center 0.50 | Five-crop |
 | --- | ---: | ---: | ---: | ---: |
@@ -186,7 +186,7 @@ The absence of a new independent Field Test limits population-level confirmation
 
 ## Evidence and notebook organization
 
-Notebooks 01–10 establish the training, domain-shift, adaptation and error-analysis progression. [11](../notebooks/11_external_evaluation.ipynb) records canonical external evaluation; [12](../notebooks/12_external_error_analysis.ipynb) analyzes those errors; [13](../notebooks/13_healthy_field_evaluation.ipynb) retains Healthy-only and parent/crop evaluation; [14](../notebooks/14_lesion_resolution_study.ipynb) provides the focused sensitivity investigation. [15](../notebooks/15_controlled_field_mixed_finetuning.ipynb) reports the completed controlled ResNet18 experiment; its original Colab execution is archived with a byte-level provenance hash.
+Notebooks 01–10 establish the training, domain-shift, adaptation and error-analysis progression. [11](../notebooks/11_external_evaluation.ipynb) records canonical external evaluation; [12](../notebooks/12_external_error_analysis.ipynb) analyzes those errors; [13](../notebooks/13_healthy_field_evaluation.ipynb) retains Healthy-only and parent/crop evaluation; [14](../notebooks/14_inference_view_sensitivity.ipynb) provides the focused sensitivity investigation. [15](../notebooks/15_controlled_field_mixed_finetuning.ipynb) reports the completed controlled ResNet18 experiment; its original Colab execution is archived with a byte-level provenance hash.
 
 Evidence includes the [unaltered executed Colab notebook](../notebooks/archive/15_controlled_field_mixed_colab_executed.ipynb), [original prediction exports and provenance](../data/results/notebook15/), and the unchanged [training implementation](../src/controlled_field_mixed.py). The full Drive run has been imported locally. A [read-only artifact audit](../data/results/notebook15/imported_artifact_audit.json) confirms all six aggregate results and 30 class rows directly from original prediction CSVs, canonical source/image identities and labels, probabilities/correctness, all batch Field IDs and tensor hashes, per-row exposure, update budgets, full-precision common-epoch selection, and six selected checkpoint hashes against completion records and the evaluation seal. The recorded identical initial state also matches the local Lab baseline. All 53 imported file hashes remain unchanged. These checks establish consistency of the saved evidence, not proof against undocumented human inspection; the scientific sampling limitations remain. No training or inference was repeated.
 

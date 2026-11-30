@@ -1,6 +1,6 @@
 """Re-score the six sealed Notebook 15 checkpoints on Field Dev (inference only).
 
-The E2 amendment compares each CPU re-run at the Notebook 15 selected epoch
+The 24-epoch controlled experiment checks each CPU re-run at the Notebook 15 selected epoch
 with the per-arm Field Dev values in the README. This script evaluates the
 sealed checkpoints themselves, so a mismatch can be attributed either to the
 README value or to the re-run. Checkpoint SHA-256 values are checked against

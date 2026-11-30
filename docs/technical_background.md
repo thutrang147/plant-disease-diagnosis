@@ -152,7 +152,7 @@ does show is that within-PlantDoc gains overstate external gains.
 | Fair confirmation | Pre-registration: protocol committed before the run | Prevents choosing metrics or subsets after seeing results (commit `8762743` precedes `cfc4752`) |
 
 With n = 47, a 95% interval on accuracy spans about ±14 pp; with n = 486 it is about ±4.4 pp. This is why the
-round-2 external set was built (Varoquaux, 2018).
+External v3 evaluation set was built (Varoquaux, 2018).
 
 *Implementation:* `src/statistical_analysis.py`, `src/supplementary_analysis.py`, `scripts/evaluate_external_v3_plantseg.py`.
 

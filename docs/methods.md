@@ -70,3 +70,119 @@ Regenerate the supplementary statistics (no models required):
 ```bash
 python -m src.supplementary_analysis --output data/results/supplementary_statistics_rerun
 ```
+
+## External v1 decoding and result provenance
+
+[Notebook 11](../notebooks/11_external_evaluation.ipynb) is the canonical External v1
+evaluation. It applies `ImageOps.exif_transpose` before RGB conversion. The earlier
+combined evaluation converted images to RGB without applying EXIF orientation;
+its saved predictions remain in the
+[earlier-loader result exports](../outputs/external_confirmatory_eval/SUPERSEDED.md).
+Both evaluated the same
+62 image IDs in the same order, with the same labels and image-file hashes. The two
+manifest files differ only in line endings.
+
+These decoding conventions produce the following saved results; each entry is
+accuracy / five-class macro-F1:
+
+| Model | Canonical: EXIF transpose, then RGB | Earlier: RGB without EXIF transpose |
+| --- | --- | --- |
+| ResNet18 Lab baseline | 0.3065 / 0.2406 | 0.3065 / 0.2456 |
+| ViT-Small Lab baseline | 0.4355 / 0.4157 | 0.4516 / 0.4346 |
+| ResNet18 Geometric + Mixed | 0.5323 / 0.4882 | 0.5323 / 0.4882 |
+| ViT-Small Mixed | 0.5161 / 0.4808 | 0.5000 / 0.4710 |
+
+Reconciliation with the same local frozen checkpoints reproduced both loaders'
+predictions. All 11 differing image–model predictions occur on self-collected
+Healthy photographs with EXIF orientation 6; none of the 46 online disease-image
+predictions differs. These are **prediction differences**, not changes to ground
+truth. The canonical Healthy counts are 0/16, 5/16, 12/16 and 13/16 in the table's
+model order. The earlier loader reports 12/16 for both Mixed models.
+
+Consequently, the committed predictions in `outputs/external_confirmatory_eval/`
+can reproduce disease-stratum statistics. Their Healthy and pooled results must
+retain the `upstream_raw_rgb` protocol label rather than being substituted for
+Notebook 11. Standard-inference probabilities reproduced their respective saved
+runs within 0.000004; matching an aggregate accuracy alone does not establish that
+predictions or confidence values are identical. The original combined evaluation
+did not record checkpoint SHA-256 values. Reproduction supports consistency with
+the local weights, but does not establish byte identity of its original weights.
+The local checkpoint identities are recorded in [`data/checkpoints.json`](../data/checkpoints.json).
+
+### External v1 duplicate-screen scope
+
+The earlier screen covered 476 original PlantDoc training rows and omitted Field
+Test. The extended screen compared External v1 against all 523 unique PlantDoc
+rows (476 Train + 47 Test), using exact RGB fingerprints and 64-bit DCT pHash at
+Hamming distance ≤ 4 under both orientation conventions. It found no exact or
+threshold matches; minimum pHash distance was 16. Within-External v1 screening
+also found no threshold matches. This screen does not cover PlantVillage or
+ImageNet pretraining sources and does not establish physical-plant independence
+or absence of transformed duplicates. External v3 has its own, broader screen
+described in the README and its build protocol.
+
+### Paired statistics and confidence denominators
+
+For ResNet18 Geometric + Mixed versus the Lab baseline on External v1, both loaders
+give 9 images correct for both, 24 correct only for Mixed, 10 correct only for the
+baseline and 19 wrong for both. The exact McNemar p-value is 0.0243065, using the
+34 discordant images. This is the **unadjusted** comparison; the README reports
+the Holm-adjusted family and the source-stratified interpretation. The equality
+of this pair's correctness table does not make the other model pairs invariant
+to decoding.
+
+For a confidence threshold of 0.90, distinguish the share of errors that are
+high-confidence from the error rate among high-confidence predictions:
+
+| Loader and model | High-confidence errors / all errors | High-confidence errors / high-confidence predictions |
+| --- | --- | --- |
+| Canonical ResNet Lab | 27/43 = 62.8% | 27/38 = 71.1% |
+| Earlier ResNet Lab | 26/43 = 60.5% | 26/37 = 70.3% |
+| Canonical ResNet Mixed | 0/29 = 0% | 0/5 = 0% |
+| Earlier ResNet Mixed | 0/29 = 0% | 0/7 = 0% |
+
+Maximum softmax is not a calibrated probability of correctness. Fewer
+high-confidence errors alone does not establish calibration.
+
+## Inference-view sensitivity protocol
+
+[Notebook 14](../notebooks/14_inference_view_sensitivity.ipynb) and
+[`src/evaluate_inference_view_sensitivity.py`](../src/evaluate_inference_view_sensitivity.py)
+compare four frozen-checkpoint strategies:
+
+| View | Image preparation and aggregation |
+| --- | --- |
+| Full scene | Architecture-specific standard resize, center crop and normalization |
+| Center 0.70 / 0.50 | Multiply source width and height by the fraction, round with a minimum of 16 pixels, take an integer-centered crop, then apply the standard transform |
+| Five-crop | Bicubic resize to a square 448×448 canvas; take four corner and one center 224×224 crops; average five float32 softmax vectors, then take argmax |
+
+Five-crop boxes are `(0,0,224,224)`, `(224,0,448,224)`, `(0,224,224,448)`,
+`(224,224,448,448)` and `(112,112,336,336)`, with right/bottom exclusive.
+Every model input remains 224×224. The square canvas changes non-square aspect
+ratios; cropping and averaging jointly change coverage, object scale and
+aggregation. They do not isolate lesion resolution or establish a benefit from
+true 448×448 model inputs. Notebook 13's human-reviewed Healthy parent/crop study
+is a separate population and intervention.
+
+The historical reconciliation reproduced all 32 saved model/partition/view
+accuracy, macro-F1 and Bacterial Spot count summaries to their saved precision.
+Some five-crop mean class probabilities differed by up to 0.000423852. The cause
+remains unresolved because original view-level probabilities, checkpoint hashes
+and complete environment metadata were not recorded. Matching class counts
+does not establish bitwise reproduction. These comparisons are exploratory:
+External v1 outcomes were already known when the policies were compared, and
+no policy was selected for a new final test.
+
+### Detailed local reconciliation evidence
+
+The optional local evidence directory
+`outputs/research_integration/20261126_reconciliation/` contains
+`image_identity.csv`, `extended_duplicate_screen.csv`, `metric_reconciliation.csv`,
+`prediction_disagreements.csv`, `probability_reproduction.csv`,
+`paired_statistics.csv`, `confidence_denominators.csv` and
+`resolution_probability_residuals.csv`. It also preserves the source exports and
+the `inference/` predictions, transforms, pixel/checkpoint/cache hashes and view
+geometry. These files are ignored local dependencies, not a fresh-clone bundle.
+`src/reconcile_research_results.py` checks those ID-aligned saved predictions;
+it does not train a model. Access requirements and commands are in the
+[workflow](workflow.md#external-v1-and-inference-view-reconciliation).

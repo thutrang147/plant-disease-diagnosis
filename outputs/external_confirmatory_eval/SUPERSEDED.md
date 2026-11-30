@@ -14,4 +14,4 @@ aggregate values here differ from the README:
 
 The 46 online disease predictions are identical under both loaders, so disease-only analyses
 (`data/results/supplementary_statistics/`) can use these files. Report the canonical values.
-Details: `docs/archive/experiment_reconciliation.md`.
+Details: [External v1 decoding and result provenance](../../docs/methods.md#external-v1-decoding-and-result-provenance).

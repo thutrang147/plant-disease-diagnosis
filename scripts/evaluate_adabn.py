@@ -1,4 +1,4 @@
-"""E3: AdaBN, re-estimating ResNet18 BatchNorm statistics on field images.
+"""AdaBN: re-estimating ResNet18 BatchNorm statistics on field images.
 
 Every ResNet18 checkpoint carries BatchNorm running statistics estimated on
 PlantVillage (Notebook 15 froze them during adaptation). AdaBN (Li et al.,

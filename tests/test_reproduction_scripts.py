@@ -1,4 +1,4 @@
-"""Checks for the External v3 manifest and round-2 analysis helpers (no downloads)."""
+"""Checks for the External v3 manifest and research reproduction helpers (no downloads)."""
 
 import importlib.util
 import json
@@ -120,8 +120,8 @@ class ReproducibilityTest(unittest.TestCase):
             self.assertEqual(len(compare.compare(Path(a), Path(b), atol=1e-4)), 1)
 
     def test_reproduce_script_runs_without_pytest(self):
-        # B1: requirements.txt has no pytest, so the reproduce script must use unittest.
-        script = (ROOT / "scripts/reproduce_round2.sh").read_text()
+        # The reproduction command must work with the declared research dependencies.
+        script = (ROOT / "scripts/reproduce_results.sh").read_text()
         self.assertIn("python -m unittest discover -s tests", script)
         self.assertNotIn("pytest", script)
         self.assertNotIn("pytest", (ROOT / "requirements.txt").read_text())
