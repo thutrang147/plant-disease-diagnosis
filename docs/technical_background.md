@@ -77,7 +77,7 @@ lowers every adapted checkpoint, consistent with those weights having co-adapted
 
 ## 5. Near-duplicate detection with perceptual hashing
 
-Exact hashes (SHA-256 of decoded RGB pixels) catch byte-identical copies only. A **pHash** downsamples the
+Exact hashes (SHA-256 of decoded RGB pixels) detect identical decoded RGB pixels, even when file metadata or encoding differs. A **pHash** downsamples the
 image, takes the 2-D DCT, keeps the 8×8 low-frequency block and thresholds it at the median, giving 64 bits that
 survive resizing, recompression and mild brightness or contrast changes. pHash works on a grayscale image and is
 *not* robust to cropping, flipping or rotation, so a pHash screen is a lower bound on duplication. The Hamming distance between hashes approximates visual
