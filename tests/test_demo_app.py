@@ -15,11 +15,11 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 try:
     from streamlit.testing.v1 import AppTest
-except ImportError:  # streamlit is only in app/requirements.txt
+except ImportError:  # Allow other checks to run when UI dependencies are not installed.
     AppTest = None
 
 
-@unittest.skipIf(AppTest is None, "streamlit not installed (pip install -r app/requirements.txt)")
+@unittest.skipIf(AppTest is None, "streamlit not installed (pip install -r requirements.txt)")
 class DemoAppTest(unittest.TestCase):
     def fixture_app(self, folder):
         records = []

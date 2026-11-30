@@ -1,6 +1,8 @@
 # Exact package versions used for the External v3 and supplementary evaluations (2026-11-27).
 # Python 3.13, Linux x86_64, CPU inference (the PyPI torch wheel includes CUDA libraries).
-# Install with: pip install -r requirements-lock.txt   (requirements.txt stays unpinned)
+# Historical evaluation environment; does not include the demo UI dependencies.
+# General project and demo installation: pip install -r requirements.txt
+# Recreate the Linux evaluation environment: pip install -r requirements-lock.txt
 anyio==4.16.0
 asttokens==3.0.2
 attrs==26.1.0

@@ -15,7 +15,7 @@ Laboratory-trained models lose most of their accuracy on field photographs. Supe
 ```bash
 pip install -r requirements.txt            # requirements-lock.txt pins the exact versions (Linux x86_64; pulls CUDA wheels)
 python scripts/download_checkpoints.py     # the 10 core checkpoints behind the headline results (add --group all for all 16), SHA-256 verified
-pip install -r app/requirements.txt && streamlit run app/streamlit_app.py   # interactive demo
+streamlit run app/streamlit_app.py          # interactive demo (dependencies installed above)
 bash scripts/reproduce_results.sh           # reproduce inference and analysis results; compare with committed evidence
 ```
 
@@ -26,7 +26,7 @@ First use downloads about 4 GB (PlantVillage, PlantDoc, PlantSeg and checkpoints
 | What to assess | Where it is |
 | --- | --- |
 | Computer-vision methods and why they were chosen | [Technical background](docs/technical_background.md) · [Methods at a glance](docs/methods.md) |
-| Implementation and completeness | 15 notebooks; `src/` modules; evaluation and analysis scripts in [`scripts/`](scripts/); [demo app](app/streamlit_app.py); 63 automated tests, including [`tests/test_claims.py`](tests/test_claims.py), which recomputes the headline numbers in this README from the committed result files |
+| Implementation and completeness | 15 notebooks; `src/` modules; evaluation and analysis scripts in [`scripts/`](scripts/); [demo app](app/streamlit_app.py); 70 automated tests, including [`tests/test_claims.py`](tests/test_claims.py), which recomputes the headline numbers in this README from the committed result files |
 | Experimental design, controls, correctness | Matched-exposure, hash-sealed Notebook 15 ([RQ4](#4-controlled-field-only-vs-mixed-fine-tuning-rq4)); pre-registered External v3 ([protocol](data/external_v3_plantseg/protocol.json), committed before the run); duplicate screens of Field and Lab splits; LP-FT and 24-epoch budget checks of the architecture confound; Notebook 15 re-run at 24 epochs with sanity checks against the sealed checkpoints; occlusion with a same-area random-region control; AdaBN; Lab split duplicate audit |
 | Results analysis and limitations | [Main Results](#main-results) by stratum, class, calibration, lesion size and label-boundary sensitivity; [Limitations](#limitations) |
 | Report, demo, reproducibility | This README; [Results Summary](docs/research_results_summary.md); [checkpoint registry](data/checkpoints.json) with SHA-256; pinned dataset revisions; [`requirements-lock.txt`](requirements-lock.txt); [`reproduce_results.sh`](scripts/reproduce_results.sh) |
@@ -259,7 +259,7 @@ These checks use saved research evidence and do not require model retraining.
 
 PlantVillage is pinned to revision `f808f27` in `src/dataset.py`, PlantDoc to `v0.1.0`, and PlantSeg to `2fff5d6`. [`scripts/reproduce_results.sh`](scripts/reproduce_results.sh) downloads the core checkpoints, runs the tests, reruns inference and statistical analyses into `reproduction/`, and compares the generated CSVs with committed results. Downstream analyses read the newly generated predictions and Lab-retention summary. By default, the 24-epoch budget summary is recalculated from committed training exports; no training runs are repeated. Add `--all` to rerun the DINOv2 probe and exploratory training, then summarize those new training exports and reference runs. Use `--output-root reproduction/new_run` for a fresh run: existing result directories are reused and compared. [`requirements-lock.txt`](requirements-lock.txt) records the exact evaluation package versions for Linux x86_64; it does not reconstruct every historical training environment.
 
-**Demo.** Run `streamlit run app/streamlit_app.py` from the repository root to load the light/dark theme. **Try a photo** compares registered checkpoints on one uploaded photo or test-set example, using standard inference and SHA-256 verification. Enable **Show explanation maps** for ResNet18 Grad-CAM or the ViT input view. Optional photos in the ignored `app/examples/` directory appear as one-click examples; uploads stay in memory. **Research findings** shows source-backed domain-gap, External v3 and controlled Lab-retention results, including their limitations, and works without checkpoints. Install the optional UI dependencies with `pip install -r app/requirements.txt` after the research dependencies.
+**Demo.** Run `streamlit run app/streamlit_app.py` from the repository root to load the light/dark theme. **Try a photo** compares registered checkpoints on one uploaded photo or test-set example, using standard inference and SHA-256 verification. Enable **Show explanation maps** for ResNet18 Grad-CAM or the ViT input view. Optional photos in the ignored `app/examples/` directory appear as one-click examples; uploads stay in memory. **Research findings** shows source-backed domain-gap, External v3 and controlled Lab-retention results, including their limitations, and works without checkpoints. `pip install -r requirements.txt` installs both the research and demo dependencies.
 
 The repository contains 15 canonical notebooks, evaluation modules, dataset manifests, selected prediction exports, and supporting documentation. Retraining the historical notebooks additionally requires Colab GPU runtimes and the original Drive layout.
 

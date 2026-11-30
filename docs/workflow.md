@@ -210,9 +210,9 @@ not a superseded workflow to discard.
 
 ## Dependencies and reproducibility limits
 
-`requirements.txt` now declares the directly imported research packages, including previously missing `torch`, `torchvision`, `scipy`, and `ImageHash`; `ipykernel` supports local VS Code execution. `app/requirements.txt` adds optional Streamlit. Google Colab supplies `google.colab`; it should not be installed into the macOS environment. Notebook setup cells retain their existing dependency installation commands and rely on the Colab runtime for PyTorch.
+`pip install -r requirements.txt` installs the research and demo dependencies together, including PyTorch, dataset tools, Streamlit and Altair; `ipykernel` supports local VS Code execution. Google Colab supplies `google.colab`; it should not be installed into the macOS environment. Notebook setup cells retain their existing dependency installation commands and rely on the Colab runtime for PyTorch.
 
-`requirements.txt` lists unpinned direct dependencies for general installation. [`requirements-lock.txt`](../requirements-lock.txt) records the Linux x86_64 environment used for External v3 and supplementary evaluations. It does not reconstruct every historical training environment. Record resolved dataset SHAs, package versions, runtime/hardware, source commit, split hashes, and checkpoint metadata for future experiments.
+`requirements.txt` lists direct dependencies for general installation, with version bounds for the UI libraries. [`requirements-lock.txt`](../requirements-lock.txt) records the Python 3.13, Linux x86_64 environment used for External v3 and supplementary evaluations. This historical snapshot excludes the demo UI dependencies and does not reconstruct every historical training environment. Use the main requirements file for normal installation on macOS, Windows or Linux; use the lock file only to recreate the recorded Linux evaluation environment. Record resolved dataset SHAs, package versions, runtime/hardware, source commit, split hashes, and checkpoint metadata for future experiments.
 
 ### Reproduce evaluation and analysis results
 
@@ -254,11 +254,17 @@ These commands check saved evidence and code without rerunning dataset training
 or inference. The repository audit covers notebook schemas, code syntax, local
 imports, manifest consistency, links and available prediction arithmetic; it
 does not certify a complete Colab runtime, demo execution or image-content
-independence. Optional demo tests can be skipped when Streamlit is unavailable.
+independence. Demo tests can be skipped when Streamlit has not been installed.
 `scripts/audit_notebook15_results.py` additionally checks the full imported
 controlled run and original asset bundle when available; its access requirements
 and derived audit destination are documented in the [Notebook 15 guide](notebook15_colab_guide.md).
 Missing original artifacts are access limitations, not passed checks.
+
+GitHub Actions runs the unit tests and repository audit on pushes to `main`,
+pull requests and manual dispatch. The workflow uses Python 3.12 and CPU PyTorch,
+with Hugging Face network access disabled. It includes reconstruction of the Lab
+and verified FieldDev splits from committed metadata. The real-image demo smoke
+test requires local checkpoints and `DEMO_SMOKE=1`, so it is skipped in CI.
 
 
 ## Evaluation package organization and distribution

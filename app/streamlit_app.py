@@ -1,7 +1,7 @@
 """Research demo: verified-checkpoint predictions and source-backed findings.
 
 Run from the repository root: streamlit run app/streamlit_app.py
-Install research dependencies first, then pip install -r app/requirements.txt.
+Install project and demo dependencies with pip install -r requirements.txt.
 Optional local photos go in app/examples/ (ignored by Git).
 """
 from __future__ import annotations

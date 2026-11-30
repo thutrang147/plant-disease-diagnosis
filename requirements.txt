@@ -1,3 +1,4 @@
+# Research and experiment tooling
 timm
 torch
 torchvision
@@ -12,3 +13,7 @@ ImageHash
 ipykernel
 nbformat
 opencv-python-headless
+
+# Interactive research demo
+streamlit>=1.51
+altair>=5,<7
